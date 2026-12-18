@@ -13,7 +13,9 @@ A mobile banking demo built with **React Native, Expo and TypeScript**, focused 
 - ✅ **Critical vs optional data**: `Promise.allSettled` lets the dashboard open without promos, but not without accounts
 - ✅ **Masked account numbers** and a show/hide balance toggle
 - ✅ Pull to refresh, loading and error states with retry
-- ⏳ Transactions: infinite list with filters
+- ✅ **Transactions**: infinite scroll with cursor pagination (TanStack `useInfiniteQuery` + FlashList), grouped by day
+- ✅ **Filters and search**: money in/out, per account, and search with a 300 ms debounce; old results stay visible while new ones load
+- ✅ Recent activity on the dashboard, loaded after it opens (non-critical data isn't preloaded)
 - ⏳ Transfer: validation → confirm → OTP → receipt, with an idempotency key
 - ⏳ Biometric login and PIN, session timeout, app-switcher blur, screenshot blocking
 - ⏳ CI with GitHub Actions
@@ -24,7 +26,8 @@ A mobile banking demo built with **React Native, Expo and TypeScript**, focused 
 | --- | --- |
 | Framework | React Native, Expo, Expo Router (file-based routing) |
 | Language | TypeScript (strict) |
-| Server state | TanStack Query |
+| Server state | TanStack Query (incl. infinite queries) |
+| Lists | FlashList |
 | Client state | Zustand |
 | Networking | Axios with an auth interceptor |
 | Forms | react-hook-form + zod |
@@ -40,6 +43,7 @@ src/
 ├── features/
 │   ├── auth/       # login API, session store, login hook and schema
 │   ├── accounts/   # accounts, cards and promos API and queries
+│   ├── transactions/ # paginated list, filters, day grouping
 │   └── dashboard/  # concurrent preload and dashboard components
 ├── shared/         # theme, formatting, UI components
 └── mock/           # mock bank API (an Axios adapter with latency and failures)

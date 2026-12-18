@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { greetingFor, maskAccountNumber } from '@/shared/format';
+import { formatSignedMoney, greetingFor, maskAccountNumber } from '@/shared/format';
 
 describe('maskAccountNumber', () => {
   it('shows only the last 4 digits', () => {
@@ -22,5 +22,13 @@ describe('greetingFor', () => {
     [20, 'Good evening'],
   ])('at %i:00 says %s', (hour, expected) => {
     expect(greetingFor(new Date(2026, 0, 1, hour))).toBe(expected);
+  });
+});
+
+describe('formatSignedMoney', () => {
+  it('prefixes money in with + and money out with −', () => {
+    expect(formatSignedMoney(1250, 'credit').startsWith('+')).toBe(true);
+    expect(formatSignedMoney(500, 'debit').startsWith('−')).toBe(true);
+    expect(formatSignedMoney(500, 'debit')).toContain('500.00');
   });
 });

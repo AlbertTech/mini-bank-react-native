@@ -5,7 +5,10 @@ import {
   type InternalAxiosRequestConfig,
 } from 'axios';
 
-import { mockAccounts, mockCards, mockPromos } from '@/mock/mock-db';
+import type { TransactionDirection } from '@/features/transactions/types';
+import { filterTransactions } from '@/mock/filter-transactions';
+import { mockAccounts, mockCards, mockPromos, mockTransactions } from '@/mock/mock-db';
+import { paginate } from '@/mock/paginate';
 
 /** Promos fail sometimes, to show the dashboard opening without them. */
 const PROMO_FAILURE_RATE = 0.25;
@@ -59,9 +62,23 @@ function isTokenExpired(authorization: unknown): boolean {
 
 type Handler = (requestConfig: InternalAxiosRequestConfig) => AxiosResponse;
 
+const asString = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
+
+function transactionsHandler(requestConfig: InternalAxiosRequestConfig) {
+  const params = (requestConfig.params ?? {}) as Record<string, unknown>;
+  const filtered = filterTransactions(mockTransactions, {
+    accountId: asString(params.accountId),
+    direction: asString(params.direction) as TransactionDirection | undefined,
+    search: asString(params.search),
+  });
+  const limit = Number(params.limit) || 20;
+  return respond(requestConfig, 200, paginate(filtered, asString(params.cursor), limit));
+}
+
 const routes: Record<string, Handler> = {
   'GET /accounts': (c) => respond(c, 200, mockAccounts),
   'GET /cards': (c) => respond(c, 200, mockCards),
+  'GET /transactions': transactionsHandler,
   'GET /promos': (c) =>
     Math.random() < PROMO_FAILURE_RATE
       ? fail(c, 503, 'Promos service unavailable')

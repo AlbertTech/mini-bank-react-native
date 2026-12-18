@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -7,6 +8,8 @@ import { accountsQuery, cardsQuery, promosQuery } from '@/features/accounts/api/
 import { profileQuery } from '@/features/auth/api/auth-api';
 import { AccountRow } from '@/features/dashboard/components/account-row';
 import { BalanceCard } from '@/features/dashboard/components/balance-card';
+import { recentTransactionsQuery } from '@/features/transactions/api/transactions-api';
+import { TransactionRow } from '@/features/transactions/components/transaction-row';
 import { formatMoney, greetingFor, HIDDEN_AMOUNT } from '@/shared/format';
 import { AppText } from '@/shared/ui/app-text';
 import { Card } from '@/shared/ui/card';
@@ -19,6 +22,8 @@ export default function DashboardScreen() {
   const accounts = useQuery(accountsQuery);
   const cards = useQuery(cardsQuery);
   const promos = useQuery(promosQuery);
+  // Not part of the preload: it loads after the dashboard opens.
+  const recent = useQuery(recentTransactionsQuery);
 
   const [hidden, setHidden] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -30,6 +35,7 @@ export default function DashboardScreen() {
       accounts.refetch(),
       cards.refetch(),
       promos.refetch(),
+      recent.refetch(),
     ]);
     setRefreshing(false);
   }
@@ -61,6 +67,27 @@ export default function DashboardScreen() {
             </Card>
           </>
         )}
+
+        {recent.data && recent.data.length > 0 ? (
+          <Card>
+            <View style={styles.sectionHeader}>
+              <AppText variant="heading">Recent activity</AppText>
+              <Link href="/transactions">
+                <AppText variant="label" color={colors.primary}>
+                  See all
+                </AppText>
+              </Link>
+            </View>
+            {recent.data.map((transaction) => (
+              <TransactionRow
+                key={transaction.id}
+                transaction={transaction}
+                inset={false}
+                hideAmount={hidden}
+              />
+            ))}
+          </Card>
+        ) : null}
 
         {/* Optional sections fail quietly: the rest of the dashboard still works. */}
         {cards.data?.map((card) => (
@@ -94,5 +121,6 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.xl, gap: spacing.lg },
   section: { gap: spacing.xs },
+  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   promo: { paddingTop: spacing.sm, gap: 2 },
 });
