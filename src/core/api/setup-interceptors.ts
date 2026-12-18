@@ -20,7 +20,7 @@ export function setupInterceptors(): void {
       return fresh.accessToken;
     },
     onSessionExpired: () => {
-      void useSessionStore.getState().signOut();
+      void useSessionStore.getState().signOut('expired');
     },
   };
 

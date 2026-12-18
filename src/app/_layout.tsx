@@ -8,6 +8,10 @@ import { setupInterceptors } from '@/core/api/setup-interceptors';
 import { queryClient } from '@/core/query-client';
 import { useSessionStore } from '@/features/auth/session-store';
 import { preloadDashboard } from '@/features/dashboard/preload-dashboard';
+import { usePreferencesStore } from '@/features/preferences/preferences-store';
+import { useLockStore } from '@/features/security/lock-store';
+import { useSecurityStore } from '@/features/security/security-store';
+import { colors } from '@/shared/theme';
 
 // Keep the native splash screen up until the app is ready to show data.
 void SplashScreen.preventAutoHideAsync();
@@ -19,9 +23,17 @@ export default function RootLayout() {
   useEffect(() => {
     async function bootstrap() {
       try {
+        await Promise.all([
+          useSecurityStore.persist.rehydrate(),
+          usePreferencesStore.persist.rehydrate(),
+        ]);
         const hasSession = await useSessionStore.getState().restore();
-        // A returning user lands on a dashboard that is already loaded.
-        if (hasSession) await preloadDashboard(queryClient);
+        if (hasSession) {
+          // A returning user with a PIN sees the lock screen first, while
+          // the dashboard data loads behind it.
+          if (useSecurityStore.getState().pinEnabled) useLockStore.getState().lock();
+          await preloadDashboard(queryClient);
+        }
       } finally {
         setReady(true);
         await SplashScreen.hideAsync();
@@ -35,7 +47,17 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen
+          name="set-pin"
+          options={{
+            presentation: 'modal',
+            headerShown: true,
+            title: 'Set up PIN',
+            headerTintColor: colors.primary,
+          }}
+        />
+      </Stack>
     </QueryClientProvider>
   );
 }

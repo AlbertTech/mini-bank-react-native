@@ -6,4 +6,10 @@ export const config = {
   /** Short-lived access tokens, so the refresh flow actually runs in a demo. */
   accessTokenMinutes: 2,
   requestTimeoutMs: 15_000,
+  /** Log out after this long without any touch. */
+  sessionTimeoutMs: 5 * 60_000,
+  /** Ask for the PIN again if the app was in the background this long. */
+  lockGraceMs: 30_000,
+  pinLength: 6,
+  maxPinAttempts: 5,
 } as const;

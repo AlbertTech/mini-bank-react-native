@@ -4,11 +4,18 @@ import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { type LoginStage, useLogin } from '@/features/auth/hooks/use-login';
+import { type SignOutReason, useSessionStore } from '@/features/auth/session-store';
 import { type LoginFormValues, loginSchema } from '@/features/auth/login-schema';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 import { TextField } from '@/shared/ui/text-field';
 import { colors, radius, spacing } from '@/shared/theme';
+
+const signOutMessage: Partial<Record<SignOutReason, string>> = {
+  timeout: 'You were logged out after 5 minutes without activity.',
+  expired: 'Your session has expired. Please log in again.',
+  'locked-out': 'Too many incorrect PIN attempts. Please log in again.',
+};
 
 const stageLabel: Record<LoginStage, string> = {
   idle: 'Log in',
@@ -18,6 +25,8 @@ const stageLabel: Record<LoginStage, string> = {
 
 export default function LoginScreen() {
   const login = useLogin();
+  const lastSignOutReason = useSessionStore((state) => state.lastSignOutReason);
+  const notice = lastSignOutReason ? signOutMessage[lastSignOutReason] : undefined;
   const {
     control,
     handleSubmit,
@@ -40,6 +49,12 @@ export default function LoginScreen() {
           </AppText>
           <AppText variant="caption">Log in to your account</AppText>
         </View>
+
+        {notice ? (
+          <View style={styles.notice} accessibilityRole="alert">
+            <AppText color={colors.warning}>{notice}</AppText>
+          </View>
+        ) : null}
 
         <View style={styles.form}>
           <Controller
@@ -104,7 +119,12 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, padding: spacing.xl, justifyContent: 'center', gap: spacing.xl },
   header: { gap: spacing.xs },
-  form: { gap: spacing.lg },
+  form: { gap: spacing.lg, paddingHorizontal: spacing.sm },
+  notice: {
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.warningSurface,
+  },
   hint: {
     padding: spacing.md,
     borderRadius: radius.md,
