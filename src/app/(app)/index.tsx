@@ -9,6 +9,7 @@ import { profileQuery } from '@/features/auth/api/auth-api';
 import { AccountRow } from '@/features/dashboard/components/account-row';
 import { BalanceCard } from '@/features/dashboard/components/balance-card';
 import { recentTransactionsQuery } from '@/features/transactions/api/transactions-api';
+import { usePreferencesStore } from '@/features/preferences/preferences-store';
 import { TransactionRow } from '@/features/transactions/components/transaction-row';
 import { formatMoney, greetingFor, HIDDEN_AMOUNT } from '@/shared/format';
 import { AppText } from '@/shared/ui/app-text';
@@ -25,7 +26,8 @@ export default function DashboardScreen() {
   // Not part of the preload: it loads after the dashboard opens.
   const recent = useQuery(recentTransactionsQuery);
 
-  const [hidden, setHidden] = useState(false);
+  const hidden = usePreferencesStore((state) => state.hideBalances);
+  const toggleHidden = usePreferencesStore((state) => state.toggleHideBalances);
   const [refreshing, setRefreshing] = useState(false);
 
   async function onRefresh() {
@@ -58,7 +60,7 @@ export default function DashboardScreen() {
           <ErrorState message={accounts.error.message} onRetry={() => void accounts.refetch()} />
         ) : (
           <>
-            <BalanceCard total={total} hidden={hidden} onToggleHidden={() => setHidden((h) => !h)} />
+            <BalanceCard total={total} hidden={hidden} onToggleHidden={toggleHidden} />
             <Card>
               <AppText variant="heading">Accounts</AppText>
               {accounts.data.map((account) => (
