@@ -1,5 +1,6 @@
 import type { Account, Card, Promo } from '@/features/accounts/types';
 import type { Transaction } from '@/features/transactions/types';
+import type { Payee } from '@/features/transfer/types';
 
 export const mockAccounts: Account[] = [
   {
@@ -38,6 +39,12 @@ export const mockCards: Card[] = [
     outstandingBalance: 23_415.8,
     dueDate: '2027-01-05',
   },
+];
+
+export const mockPayees: Payee[] = [
+  { id: 'payee-01', name: 'Juan Dela Cruz', bankName: 'BDO', accountNumber: '004560012345' },
+  { id: 'payee-02', name: 'Maria Santos', bankName: 'BPI', accountNumber: '3189004567' },
+  { id: 'payee-03', name: 'Lipa Water District', bankName: 'Landbank', accountNumber: '1234567890' },
 ];
 
 export const mockPromos: Promo[] = [

@@ -6,12 +6,21 @@ import {
 } from 'axios';
 
 import type { TransactionDirection } from '@/features/transactions/types';
+import type { TransferDraft } from '@/features/transfer/types';
+import {
+  createBankState,
+  createTransferChallenge,
+  MockApiError,
+  submitTransfer,
+} from '@/mock/bank-service';
 import { filterTransactions } from '@/mock/filter-transactions';
-import { mockAccounts, mockCards, mockPromos, mockTransactions } from '@/mock/mock-db';
+import { mockCards, mockPromos } from '@/mock/mock-db';
 import { paginate } from '@/mock/paginate';
 
 /** Promos fail sometimes, to show the dashboard opening without them. */
 const PROMO_FAILURE_RATE = 0.25;
+
+const bank = createBankState();
 
 const randomLatency = () => 400 + Math.random() * 700;
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,13 +69,18 @@ function isTokenExpired(authorization: unknown): boolean {
   }
 }
 
-type Handler = (requestConfig: InternalAxiosRequestConfig) => AxiosResponse;
-
 const asString = (value: unknown) => (typeof value === 'string' && value ? value : undefined);
+
+function body<T>(requestConfig: InternalAxiosRequestConfig): T {
+  const raw: unknown = requestConfig.data;
+  return (typeof raw === 'string' ? JSON.parse(raw) : (raw ?? {})) as T;
+}
+
+type Handler = (requestConfig: InternalAxiosRequestConfig) => AxiosResponse;
 
 function transactionsHandler(requestConfig: InternalAxiosRequestConfig) {
   const params = (requestConfig.params ?? {}) as Record<string, unknown>;
-  const filtered = filterTransactions(mockTransactions, {
+  const filtered = filterTransactions(bank.transactions, {
     accountId: asString(params.accountId),
     direction: asString(params.direction) as TransactionDirection | undefined,
     search: asString(params.search),
@@ -76,13 +90,26 @@ function transactionsHandler(requestConfig: InternalAxiosRequestConfig) {
 }
 
 const routes: Record<string, Handler> = {
-  'GET /accounts': (c) => respond(c, 200, mockAccounts),
+  'GET /accounts': (c) => respond(c, 200, bank.accounts),
   'GET /cards': (c) => respond(c, 200, mockCards),
+  'GET /payees': (c) => respond(c, 200, bank.payees),
   'GET /transactions': transactionsHandler,
   'GET /promos': (c) =>
     Math.random() < PROMO_FAILURE_RATE
       ? fail(c, 503, 'Promos service unavailable')
       : respond(c, 200, mockPromos),
+  'POST /transfers/otp': (c) =>
+    respond(c, 200, createTransferChallenge(bank, body<TransferDraft>(c))),
+  'POST /transfers': (c) =>
+    respond(
+      c,
+      201,
+      submitTransfer(
+        bank,
+        body<{ challengeId: string; otp: string }>(c),
+        asString(c.headers.get('Idempotency-Key')),
+      ),
+    ),
 };
 
 export const bankMockAdapter: AxiosAdapter = async (requestConfig) => {
@@ -95,5 +122,11 @@ export const bankMockAdapter: AxiosAdapter = async (requestConfig) => {
   const path = (requestConfig.url ?? '').split('?')[0];
   const handler = routes[`${(requestConfig.method ?? 'get').toUpperCase()} ${path}`];
   if (!handler) fail(requestConfig, 404, `No mock route for ${path}`);
-  return handler(requestConfig);
+
+  try {
+    return handler(requestConfig);
+  } catch (error) {
+    if (error instanceof MockApiError) fail(requestConfig, error.status, error.message);
+    throw error;
+  }
 };
