@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals';
 import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 
 import { AppError, toAppError } from '@/core/api/app-error';

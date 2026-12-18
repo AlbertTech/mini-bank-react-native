@@ -71,7 +71,7 @@ export default function LoginScreen() {
                 value={field.value}
                 onChangeText={field.onChange}
                 onBlur={field.onBlur}
-                onSubmitEditing={onSubmit}
+                onSubmitEditing={() => void onSubmit()}
                 error={errors.password?.message}
               />
             )}
@@ -83,7 +83,11 @@ export default function LoginScreen() {
             </AppText>
           ) : null}
 
-          <Button title={stageLabel[login.stage]} loading={login.isPending} onPress={onSubmit} />
+          <Button
+            title={stageLabel[login.stage]}
+            loading={login.isPending}
+            onPress={() => void onSubmit()}
+          />
         </View>
 
         <View style={styles.hint}>

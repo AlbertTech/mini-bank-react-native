@@ -1,3 +1,4 @@
+import { describe, expect, it, jest } from '@jest/globals';
 import axios, { AxiosError, type AxiosAdapter } from 'axios';
 
 import { attachAuthInterceptor } from '@/core/api/auth-interceptor';
@@ -29,7 +30,7 @@ describe('attachAuthInterceptor', () => {
     const { client, seenTokens } = createServer({ current: 'abc' });
     attachAuthInterceptor(client, {
       getAccessToken: async () => 'abc',
-      refreshAccessToken: jest.fn(),
+      refreshAccessToken: jest.fn<() => Promise<string>>(),
       onSessionExpired: jest.fn(),
     });
 
@@ -68,7 +69,9 @@ describe('attachAuthInterceptor', () => {
     const onSessionExpired = jest.fn();
     attachAuthInterceptor(client, {
       getAccessToken: async () => 'expired-token',
-      refreshAccessToken: jest.fn().mockRejectedValue(new Error('refresh expired')),
+      refreshAccessToken: jest
+        .fn<() => Promise<string>>()
+        .mockRejectedValue(new Error('refresh expired')),
       onSessionExpired,
     });
 

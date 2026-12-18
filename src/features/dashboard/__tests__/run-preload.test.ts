@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals';
 import { runPreload } from '@/features/dashboard/run-preload';
 
 const after = (ms: number, fail = false) => () =>

@@ -1,3 +1,4 @@
+import { describe, expect, it } from '@jest/globals';
 import { greetingFor, maskAccountNumber } from '@/shared/format';
 
 describe('maskAccountNumber', () => {
