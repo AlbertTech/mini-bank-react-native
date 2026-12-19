@@ -45,6 +45,3 @@ example
 # Local helper files
 *.bat
 *_log.txt
-.claude/
-AGENTS.md
-CLAUDE.md
