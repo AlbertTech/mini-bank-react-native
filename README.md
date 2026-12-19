@@ -6,7 +6,13 @@ A mobile banking demo built with **React Native, Expo and TypeScript**. It focus
 
 **[⬇ Download the Android APK](https://github.com/AlbertTech/mini-bank-react-native/releases/latest)** · Demo login `emilys` / `emilyspass` · Transfer OTP `123456`
 
-<!-- screenshots -->
+<p align="center">
+  <img src="docs/screenshots/dashboard.png" width="250" alt="Dashboard with balance and accounts">
+  &nbsp;
+  <img src="docs/screenshots/activity.png" width="250" alt="Activity with filters, grouped by day">
+  &nbsp;
+  <img src="docs/screenshots/receipt.png" width="250" alt="Transfer receipt">
+</p>
 
 ## Features
 
