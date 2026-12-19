@@ -17,9 +17,17 @@ export default function AppLayout() {
   const locked = useLockStore((state) => state.locked);
   const { markActivity, obscured } = useSessionGuard();
 
-  // Blocks screenshots and screen recording while signed in (Android also
-  // blanks the app in the recent-apps view).
-  ScreenCapture.usePreventScreenCapture();
+  useEffect(() => {
+    // Release builds block screenshots and screen recording while signed in
+    // (Android also blanks the app in the recent-apps view). Debug builds
+    // allow them, so screens can be captured for docs and bug reports.
+    if (__DEV__) return;
+    const key = 'signed-in';
+    ScreenCapture.preventScreenCaptureAsync(key).catch(() => {});
+    return () => {
+      ScreenCapture.allowScreenCaptureAsync(key).catch(() => {});
+    };
+  }, []);
 
   useEffect(() => {
     // iOS: blur the app switcher snapshot.

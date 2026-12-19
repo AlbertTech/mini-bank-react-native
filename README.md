@@ -4,6 +4,10 @@
 
 A mobile banking demo built with **React Native, Expo and TypeScript**. It focuses on what banking apps need: secure sessions, safe money transfers, fast startup and careful handling of sensitive data.
 
+**[⬇ Download the Android APK](https://github.com/AlbertTech/mini-bank-react-native/releases/latest)** · Demo login `emilys` / `emilyspass` · Transfer OTP `123456`
+
+<!-- screenshots -->
+
 ## Features
 
 ### Sign-in and session
@@ -32,7 +36,7 @@ A mobile banking demo built with **React Native, Expo and TypeScript**. It focus
 - **App lock with a 6-digit PIN** (salted hash in secure storage; weak PINs like 123456 are rejected)
 - **Biometric unlock** (fingerprint / face) with PIN fallback
 - **Locks again** after 30 seconds in the background; **logs out** after 5 wrong PINs
-- **Screenshots and screen recording blocked** while signed in
+- **Screenshots and screen recording blocked** while signed in (release builds; debug builds allow them for development)
 - **App switcher privacy**: the screen is covered when the app isn't in front
 
 ## Tech stack
