@@ -8,9 +8,10 @@
     "scheme": "minibank",
     "userInterfaceStyle": "light",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "bundleIdentifier": "com.albert.minibank"
     },
     "android": {
+      "package": "com.albert.minibank",
       "adaptiveIcon": {
         "backgroundColor": "#0B3D91",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
